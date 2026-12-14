@@ -2,10 +2,11 @@
 
 import Eyebrow from '@/components/ui/Eyebrow'
 import { useLang } from '@/lib/i18n/context'
+import { COMPLAINTS_BOOK_ENABLED, COMPLAINTS_BOOK_URL } from '@/lib/siteConfig'
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ title, id, children }: { title: string; id?: string; children: React.ReactNode }) {
   return (
-    <section className="mb-10">
+    <section id={id} className="mb-10 scroll-mt-32">
       <h2 className="text-[13px] font-semibold tracking-[0.15em] uppercase text-ink mb-3">{title}</h2>
       <div className="text-[14px] text-stone leading-relaxed space-y-3">{children}</div>
     </section>
@@ -54,7 +55,15 @@ function EN() {
       </Section>
 
       <Section title="Governing Law">
-        <p>These Terms are governed by the laws of Portugal. Any disputes shall be subject to the exclusive jurisdiction of the Portuguese courts.</p>
+        <p>These Terms are governed by the laws of Portugal, without prejudice to the mandatory consumer protection rules of your country of residence.</p>
+      </Section>
+
+      <Section title="Dispute Resolution" id="disputes">
+        <p>If you have a complaint, please contact us first at <a href="mailto:anagramaknots@gmail.com" className="text-teal underline underline-offset-2">anagramaknots@gmail.com</a> — we will do our best to resolve it quickly.</p>
+        <p>If we cannot reach an agreement, you may refer the dispute to a consumer Alternative Dispute Resolution (ADR) entity, for example CNIACC — Centro Nacional de Informação e Arbitragem de Conflitos de Consumo (<a href="https://www.cniacc.pt" target="_blank" rel="noopener noreferrer" className="text-teal underline underline-offset-2">www.cniacc.pt</a>). The full list of ADR entities is available on the Portuguese Consumer Portal (<a href="https://www.consumidor.gov.pt" target="_blank" rel="noopener noreferrer" className="text-teal underline underline-offset-2">www.consumidor.gov.pt</a>).</p>
+        {COMPLAINTS_BOOK_ENABLED && (
+          <p>You can also submit a complaint through the Portuguese electronic Complaints Book (<a href={COMPLAINTS_BOOK_URL} target="_blank" rel="noopener noreferrer" className="text-teal underline underline-offset-2">Livro de Reclamações</a>).</p>
+        )}
       </Section>
 
       <Section title="Contact">
@@ -106,7 +115,15 @@ function PT() {
       </Section>
 
       <Section title="Lei Aplicável">
-        <p>Estes Termos são regidos pela lei portuguesa. Qualquer litígio ficará sujeito à jurisdição exclusiva dos tribunais portugueses.</p>
+        <p>Estes Termos são regidos pela lei portuguesa, sem prejuízo das normas imperativas de proteção do consumidor aplicáveis.</p>
+      </Section>
+
+      <Section title="Resolução de Litígios" id="disputes">
+        <p>Se tiveres alguma reclamação, contacta-nos primeiro através de <a href="mailto:anagramaknots@gmail.com" className="text-teal underline underline-offset-2">anagramaknots@gmail.com</a> — faremos o possível para a resolver rapidamente.</p>
+        <p>Em caso de litígio, o consumidor pode recorrer a uma Entidade de Resolução Alternativa de Litígios de Consumo (RAL), por exemplo o CNIACC — Centro Nacional de Informação e Arbitragem de Conflitos de Consumo (<a href="https://www.cniacc.pt" target="_blank" rel="noopener noreferrer" className="text-teal underline underline-offset-2">www.cniacc.pt</a>). A lista completa das entidades RAL está disponível no Portal do Consumidor (<a href="https://www.consumidor.gov.pt" target="_blank" rel="noopener noreferrer" className="text-teal underline underline-offset-2">www.consumidor.gov.pt</a>).</p>
+        {COMPLAINTS_BOOK_ENABLED && (
+          <p>Podes também apresentar uma reclamação através do <a href={COMPLAINTS_BOOK_URL} target="_blank" rel="noopener noreferrer" className="text-teal underline underline-offset-2">Livro de Reclamações Eletrónico</a>.</p>
+        )}
       </Section>
 
       <Section title="Contacto">
@@ -124,7 +141,7 @@ export default function TermsContent() {
       <div className="max-w-2xl mx-auto px-6">
         <Eyebrow className="text-[11px] tracking-[0.3em] uppercase text-teal mb-3">Legal</Eyebrow>
         <h1 className="text-3xl font-semibold text-ink mb-2">{t.footer.terms}</h1>
-        <p className="text-[12px] text-stone mb-12">{lang === 'pt' ? 'Última atualização: abril de 2025' : 'Last updated: April 2025'}</p>
+        <p className="text-[12px] text-stone mb-12">{lang === 'pt' ? 'Última atualização: dezembro de 2026' : 'Last updated: December 2026'}</p>
 
         {lang === 'pt' ? <PT /> : <EN />}
       </div>

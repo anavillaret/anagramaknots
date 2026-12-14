@@ -15,6 +15,8 @@ export const translations = {
       terms: 'Terms & Conditions',
       returns: 'Returns',
       reviews: 'Reviews',
+      disputes: 'Dispute Resolution',
+      complaintsBook: 'Complaints Book',
     },
     cookie: {
       message: 'We use essential cookies to keep the site working and Stripe cookies for secure payments.',
@@ -341,6 +343,8 @@ export const translations = {
       terms: 'Termos e Condições',
       returns: 'Devoluções',
       reviews: 'Opiniões',
+      disputes: 'Resolução de Litígios',
+      complaintsBook: 'Livro de Reclamações',
     },
     cookie: {
       message: 'Utilizamos cookies essenciais para o funcionamento do site e cookies do Stripe para pagamentos seguros.',

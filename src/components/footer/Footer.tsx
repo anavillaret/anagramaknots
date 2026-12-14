@@ -5,6 +5,7 @@ import { Mail } from 'lucide-react'
 import { INSTAGRAM_URL, EMAIL } from '@/lib/tokens'
 import { LogoFull } from '@/components/ui/Logo'
 import { useLang } from '@/lib/i18n/context'
+import { COMPLAINTS_BOOK_ENABLED, COMPLAINTS_BOOK_URL } from '@/lib/siteConfig'
 
 function InstagramIcon({ size = 18 }: { size?: number }) {
   return (
@@ -75,11 +76,22 @@ export default function Footer() {
           <p className="text-[10px] tracking-wide text-stone">
             © {new Date().getFullYear()} Anagrama Art in Knots. {t.footer.rights}
           </p>
-          <nav className="flex items-center gap-5">
+          <nav className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
             <Link href="/reviews" className="text-[10px] tracking-wide text-stone hover:text-ink transition-colors">{t.footer.reviews}</Link>
             <Link href="/privacy" className="text-[10px] tracking-wide text-stone hover:text-ink transition-colors">{t.footer.privacy}</Link>
             <Link href="/terms" className="text-[10px] tracking-wide text-stone hover:text-ink transition-colors">{t.footer.terms}</Link>
             <Link href="/returns" className="text-[10px] tracking-wide text-stone hover:text-ink transition-colors">{t.footer.returns}</Link>
+            <Link href="/terms#disputes" className="text-[10px] tracking-wide text-stone hover:text-ink transition-colors">{t.footer.disputes}</Link>
+            {COMPLAINTS_BOOK_ENABLED && (
+              <a
+                href={COMPLAINTS_BOOK_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[10px] tracking-wide text-stone hover:text-ink transition-colors"
+              >
+                {t.footer.complaintsBook}
+              </a>
+            )}
           </nav>
         </div>
       </div>
