@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation'
 import { getProducts } from '@/lib/products'
-import { supabaseAdmin } from '@/lib/supabase'
+import { supabaseAdmin, type DbTestimonial } from '@/lib/supabase'
 import ProductDetail from '@/components/products/ProductDetail'
 import { SITE_URL } from '@/lib/siteConfig'
 
@@ -62,16 +62,15 @@ function makeShipping(price: number, currency: string, country: string, minTrans
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  type TestimonialRow = { id: string; name: string; text: string; created_at: string }
-  const fetchTestimonials = async (): Promise<TestimonialRow[]> => {
+  const fetchTestimonials = async (): Promise<DbTestimonial[]> => {
     try {
       const { data } = await supabaseAdmin()
         .from('testimonials')
-        .select('id, name, text, created_at')
+        .select('*')
         .eq('status', 'approved')
         .order('created_at', { ascending: false })
-        .limit(10)
-      return (data ?? []) as TestimonialRow[]
+        .limit(30)
+      return (data ?? []) as DbTestimonial[]
     } catch {
       return []
     }
@@ -123,26 +122,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     },
     url: `${SITE_URL}/products/${product.slug}`,
     ...(product.category === 'amigurumis' && { category: 'Toys & Games > Stuffed Animals & Plush Toys' }),
-    ...(testimonials.length > 0 && {
-      aggregateRating: {
-        '@type': 'AggregateRating',
-        ratingValue: '5',
-        bestRating: '5',
-        worstRating: '1',
-        ratingCount: testimonials.length,
-      },
-      review: testimonials.slice(0, 5).map(t => ({
-        '@type': 'Review',
-        author: { '@type': 'Person', name: t.name },
-        datePublished: t.created_at.split('T')[0],
-        reviewBody: t.text,
-        reviewRating: {
-          '@type': 'Rating',
-          ratingValue: '5',
-          bestRating: '5',
-        },
-      })),
-    }),
+    // No aggregateRating/review here: reviews have no star rating and most are store-wide,
+    // not about this product — Google's review-snippet policy forbids marking them up as product ratings.
     offers: {
       '@type': 'Offer',
       url: `${SITE_URL}/products/${product.slug}`,
@@ -185,7 +166,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <ProductDetail product={product} related={related} />
+      <ProductDetail product={product} related={related} reviews={testimonials} />
     </>
   )
 }

@@ -1,11 +1,11 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import Image from 'next/image'
 import { useLang } from '@/lib/i18n/context'
 import BrandSymbol from '@/components/ui/BrandSymbol'
 
-type Testimonial = {
+export type Testimonial = {
   id: string
   name: string
   location: string | null
@@ -14,23 +14,15 @@ type Testimonial = {
   media_urls: string[]
 }
 
-export default function TestimonialsDisplay() {
+export default function TestimonialsDisplay({ items, title }: { items: Testimonial[]; title?: string }) {
   const { t } = useLang()
   const tr = t.testimonials
-  const [items, setItems] = useState<Testimonial[]>([])
-
-  useEffect(() => {
-    fetch('/api/testimonials')
-      .then(r => r.json())
-      .then(data => setItems(Array.isArray(data) ? data : []))
-      .catch(() => {})
-  }, [])
 
   if (items.length === 0) return null
 
   return (
-    <div className="mt-20 border-t border-stone-light pt-12">
-      <p className="text-[11px] tracking-[0.3em] uppercase text-teal mb-8">{tr.sectionTitle}</p>
+    <div id="reviews" className="mt-20 border-t border-stone-light pt-12 scroll-mt-28">
+      <p className="text-[11px] tracking-[0.3em] uppercase text-teal mb-8">{title ?? tr.sectionTitle}</p>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {items.slice(0, 6).map(item => (
           <TestimonialCard key={item.id} item={item} />

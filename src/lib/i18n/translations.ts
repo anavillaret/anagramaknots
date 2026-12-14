@@ -147,6 +147,11 @@ export const translations = {
       photosLabel: 'Add photos (optional)',
       addPhoto: 'Add photo',
       photosHint: 'Up to 3 photos · JPG or PNG · Max 5MB each',
+      countOne: '1 customer review',
+      countMany: '{n} customer reviews',
+      snippetTitle: 'What customers say',
+      snippetTitleProduct: 'Reviews of this piece',
+      seeAll: 'See all reviews',
     },
     cart: {
       eyebrow: 'Your Cart',
@@ -468,6 +473,11 @@ export const translations = {
       photosLabel: 'Adicionar fotos (opcional)',
       addPhoto: 'Adicionar',
       photosHint: 'Até 3 fotos · JPG ou PNG · Máx. 5MB cada',
+      countOne: '1 opinião de cliente',
+      countMany: '{n} opiniões de clientes',
+      snippetTitle: 'O que dizem os clientes',
+      snippetTitleProduct: 'Opiniões sobre esta peça',
+      seeAll: 'Ver todas as opiniões',
     },
     cart: {
       eyebrow: 'O Teu Carrinho',

@@ -12,13 +12,22 @@ import Badge from '@/components/ui/Badge'
 import Watermark from '@/components/ui/Watermark'
 import { useLang } from '@/lib/i18n/context'
 import { SHOP_OPEN } from '@/lib/siteConfig'
-import TestimonialsDisplay from '@/components/testimonials/TestimonialsDisplay'
+import TestimonialsDisplay, { type Testimonial } from '@/components/testimonials/TestimonialsDisplay'
+import ReviewSnippet from '@/components/testimonials/ReviewSnippet'
 import TestimonialForm from '@/components/testimonials/TestimonialForm'
 import { viewItem, addToCart } from '@/lib/analytics'
 
 type Lightbox = { photos: string[]; index: number } | null
 
-export default function ProductDetail({ product, related }: { product: Product; related: Product[] }) {
+export default function ProductDetail({
+  product,
+  related,
+  reviews = [],
+}: {
+  product: Product
+  related: Product[]
+  reviews?: (Testimonial & { product_id: string | null })[]
+}) {
   const { addItem, hasItem } = useCart()
   const { t, lang } = useLang()
   const p = t.product
@@ -54,6 +63,14 @@ export default function ProductDetail({ product, related }: { product: Product; 
   const isSold = product.badge === 'soldout'
   const isOnRequest = product.availableOnRequest === true
   const inCart = hasItem(product.id)
+
+  // Reviews of this exact piece first; otherwise fall back to store-wide reviews
+  const productReviews = reviews.filter(r => r.product_id === product.slug)
+  const isProductSpecific = productReviews.length > 0
+  const shownReviews = isProductSpecific ? productReviews : reviews
+  const reviewCountLabel = shownReviews.length === 1
+    ? t.testimonials.countOne
+    : t.testimonials.countMany.replace('{n}', String(shownReviews.length))
 
   const gaItem = {
     item_id: product.slug,
@@ -155,6 +172,15 @@ export default function ProductDetail({ product, related }: { product: Product; 
             {product.badge !== 'soldout' && !product.availableOnRequest && (
               <p className="mt-4 text-2xl font-medium text-ink">€{product.price}</p>
             )}
+            {shownReviews.length > 0 && (
+              <a
+                href="#reviews"
+                className="mt-2 inline-flex items-center gap-1.5 self-start text-[11px] text-stone underline underline-offset-2 hover:text-ink transition-colors"
+              >
+                <BrandSymbol size={10} />
+                {reviewCountLabel}
+              </a>
+            )}
 
             {product.fact && (
               <div className="mt-6 border-l-2 border-teal pl-4">
@@ -250,6 +276,8 @@ export default function ProductDetail({ product, related }: { product: Product; 
                 </p>
               </>
             )}
+
+            <ReviewSnippet items={shownReviews} isProductSpecific={isProductSpecific} />
           </div>
         </div>
 
@@ -290,7 +318,10 @@ export default function ProductDetail({ product, related }: { product: Product; 
         )}
 
         {/* Testimonials display */}
-        <TestimonialsDisplay />
+        <TestimonialsDisplay
+          items={shownReviews}
+          title={isProductSpecific ? t.testimonials.snippetTitleProduct : undefined}
+        />
 
         {/* Leave a review CTA */}
         <div className="mt-16 border-t border-stone-light pt-12">
