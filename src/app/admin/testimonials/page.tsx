@@ -96,6 +96,7 @@ export default function AdminTestimonials() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState<string | null>(null)
   const [filter, setFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('pending')
+  const [products, setProducts] = useState<{ slug: string; name: string; name_pt: string | null }[]>([])
 
   async function load() {
     setLoading(true)
@@ -105,7 +106,24 @@ export default function AdminTestimonials() {
     setLoading(false)
   }
 
-  useEffect(() => { load() }, [])
+  useEffect(() => {
+    load()
+    fetch('/api/admin/products')
+      .then(r => r.json())
+      .then(data => setProducts(Array.isArray(data) ? data : []))
+      .catch(() => {})
+  }, [])
+
+  async function updateProduct(id: string, productId: string) {
+    setSaving(id)
+    await fetch('/api/admin/testimonials', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, product_id: productId || null }),
+    })
+    await load()
+    setSaving(null)
+  }
 
   async function updateStatus(id: string, status: string) {
     setSaving(id)
@@ -193,6 +211,25 @@ export default function AdminTestimonials() {
               <p className="text-[14px] leading-relaxed text-ink italic border-l-2 border-teal/30 pl-3">
                 "{item.text}"
               </p>
+
+              {/* Product link — decides which product page shows this review */}
+              <label className="flex items-center gap-2 text-[11px] text-stone">
+                <span className="shrink-0">Product:</span>
+                <select
+                  value={item.product_id ?? ''}
+                  disabled={saving === item.id || products.length === 0}
+                  onChange={e => updateProduct(item.id, e.target.value)}
+                  className="border border-gray-200 px-2 py-1 text-[12px] text-ink bg-white max-w-xs"
+                >
+                  <option value="">— General (store review) —</option>
+                  {item.product_id && !products.some(p => p.slug === item.product_id) && (
+                    <option value={item.product_id}>{item.product_name ?? item.product_id}</option>
+                  )}
+                  {products.map(p => (
+                    <option key={p.slug} value={p.slug}>{(p.name_pt || p.name).trim()}</option>
+                  ))}
+                </select>
+              </label>
 
               {/* Photos */}
               {item.media_urls?.length > 0 && (

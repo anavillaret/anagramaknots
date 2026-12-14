@@ -20,16 +20,44 @@ export async function PATCH(req: NextRequest) {
   const authErr = await requireAdminSession(req)
   if (authErr) return authErr
 
-  const { id, status } = await req.json()
-
-  if (!id || !['approved', 'rejected', 'pending'].includes(status)) {
-    return NextResponse.json({ error: 'Invalid request' }, { status: 400 })
-  }
+  const body = await req.json()
+  const { id, status } = body
+  if (!id) return NextResponse.json({ error: 'Invalid request' }, { status: 400 })
 
   const db = supabaseAdmin()
+  const update: Record<string, unknown> = {}
+
+  if (status !== undefined) {
+    if (!['approved', 'rejected', 'pending'].includes(status)) {
+      return NextResponse.json({ error: 'Invalid status' }, { status: 400 })
+    }
+    update.status = status
+  }
+
+  // Link the review to a product (by slug), or unlink with null
+  if ('product_id' in body) {
+    if (body.product_id === null || body.product_id === '') {
+      update.product_id = null
+      update.product_name = null
+    } else {
+      const { data: product } = await db
+        .from('products')
+        .select('slug, name, name_pt')
+        .eq('slug', body.product_id)
+        .single()
+      if (!product) return NextResponse.json({ error: 'Unknown product' }, { status: 400 })
+      update.product_id = product.slug
+      update.product_name = (product.name_pt || product.name).trim()
+    }
+  }
+
+  if (Object.keys(update).length === 0) {
+    return NextResponse.json({ error: 'Nothing to update' }, { status: 400 })
+  }
+
   const { error } = await db
     .from('testimonials')
-    .update({ status })
+    .update(update)
     .eq('id', id)
 
   if (error) return NextResponse.json({ error: 'Update failed' }, { status: 500 })
