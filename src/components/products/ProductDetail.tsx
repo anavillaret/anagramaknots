@@ -172,7 +172,8 @@ export default function ProductDetail({
             {product.badge !== 'soldout' && !product.availableOnRequest && (
               <p className="mt-4 text-2xl font-medium text-ink">€{product.price}</p>
             )}
-            {shownReviews.length > 0 && (
+            {/* Count under the price only for reviews of this piece — store-wide ones would read as if about it */}
+            {isProductSpecific && (
               <a
                 href="#reviews"
                 className="mt-2 inline-flex items-center gap-1.5 self-start text-[11px] text-stone underline underline-offset-2 hover:text-ink transition-colors"
@@ -320,7 +321,7 @@ export default function ProductDetail({
         {/* Testimonials display */}
         <TestimonialsDisplay
           items={shownReviews}
-          title={isProductSpecific ? t.testimonials.snippetTitleProduct : undefined}
+          title={isProductSpecific ? t.testimonials.snippetTitleProduct : t.testimonials.snippetTitle}
         />
 
         {/* Leave a review CTA */}

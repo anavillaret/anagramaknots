@@ -38,6 +38,11 @@ export default function ReviewSnippet({
             {featured.name}
             {featured.location && ` · ${featured.location}`}
           </p>
+          {!isProductSpecific && featured.product_name && (
+            <p className="mt-0.5 text-[10px] text-teal tracking-wide">
+              ✦ {tr.aboutPiece}: {featured.product_name}
+            </p>
+          )}
         </div>
       </div>
       <a
